@@ -1,0 +1,48 @@
+name: Test
+
+# A pull request from a fork runs as an untrusted job, without tokens or the
+# registry. Pull requests from branches of this repository run on the push;
+# their skipped pull_request job takes another name, because a skipped job
+# would pass the required check of the same name.
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'Lint' || 'Lint (on push)' }}
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - uses: livingdocsIO/actions/checkout@a1f1914c28a41eff6ac716e134b57efd6510d60e
+      - uses: livingdocsIO/actions/setup-node@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        with: { node-version: 20 }
+
+      # The eslint 8 that drone's lint image ran: the .eslintrc.json does not
+      # load in the eslint 10 of the devDependencies.
+      - name: ESLint
+        run: npx --yes eslint@8.0.1 .
+
+  test:
+    name: ${{ (github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository) && 'Test' || 'Test (on push)' }}
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: self-hosted
+    timeout-minutes: 15
+    steps:
+      - uses: livingdocsIO/actions/checkout@a1f1914c28a41eff6ac716e134b57efd6510d60e
+      - uses: livingdocsIO/actions/setup-node@a1f1914c28a41eff6ac716e134b57efd6510d60e
+        with: { node-version: 20 }
+
+      - name: Test
+        run: |
+          npm ci
+          npm run test:ci -s

@@ -5,7 +5,7 @@
   "main": "index.js",
   "repository": {
     "type": "git",
-    "url": "https://github.com/livingdocsIO/microschema"
+    "url": "git+https://github.com/livingdocsIO/microschema.git"
   },
   "scripts": {
     "test": "node --test test.js && eslint .",
@@ -31,8 +31,5 @@
   },
   "ava": {
     "failWithoutAssertions": false
-  },
-  "release": {
-    "extends": "@livingdocs/semantic-release-presets/npm-github"
   }
 }
